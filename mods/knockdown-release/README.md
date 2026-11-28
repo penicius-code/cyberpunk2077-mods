@@ -1,7 +1,7 @@
 # Knockdown Release
 
 After a car hit knocks you down, you can move again as soon as you are back on your feet instead of waiting out the full effect. Single-player only.
-Version 1.1.1 | Built for game version 2.31 | Status: not run in game; no version has a written test record
+Version 1.1.1 | Built for game version 2.31 | Status: tested in game, not extensively
 
 ## What and why
 

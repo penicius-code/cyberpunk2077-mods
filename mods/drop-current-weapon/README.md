@@ -1,7 +1,7 @@
 # Drop Current Weapon
 
 A hotkey drops the weapon in V's hands into the world, and an optional add-on drops the old weapon when a picked-up weapon replaces it. Single-player only.
-World Drop 1.1.0, AutoDrop 1.1.1 | World Drop built on 2.31, AutoDrop 1.1.1 written against the 2.5 scripts | Status: World Drop 1.1.0 and AutoDrop 1.1.0 tested in game on 2.31 (2026-10-24); AutoDrop 1.1.1 not yet play-tested (offline mock passed); the No Notifications file not run in game
+World Drop 1.1.0, AutoDrop 1.1.1 | World Drop built on 2.31, AutoDrop 1.1.1 written against the 2.5 scripts | Status: World Drop 1.1.0 and AutoDrop 1.1.0 tested in game on 2.31 (2026-10-24); AutoDrop 1.1.1 tested in game, not extensively (offline mock passed); the No Notifications file tested in game, not extensively
 
 Published on Nexus Mods as "Drop Current Weapon - CET - Immersive Hotkey Drop Auto Swap" (version 1.1.0 there): <https://www.nexusmods.com/cyberpunk2077/mods/27211>
 

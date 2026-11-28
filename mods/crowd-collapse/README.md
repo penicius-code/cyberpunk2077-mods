@@ -1,7 +1,7 @@
 # Crowd Collapse
 
 The System Collapse quickhack knocks crowd NPCs (pedestrians, vendors, tenants) unconscious. Single-player only.
-Version 1.0.0 | For game version 2.5 | Status: compiles on 2.5 (0 errors); not run in game
+Version 1.0.0 | For game version 2.5 | Status: compiles on 2.5 (0 errors); tested in game, not extensively
 
 ## What and why
 

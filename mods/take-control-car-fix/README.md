@@ -1,7 +1,7 @@
 # Take Control Car Fix
 
 Repairs a car after the game's Take Control vehicle quickhack: trunk and hood open again, the engine keeps running after the release, and a vanilla autodrive that switches itself off gets one repair and retry. Single-player only.
-Version 1.1.3 | Built for game version 2.5 | Status: compiles on 2.5, not yet play-tested; no written pass record for earlier versions
+Version 1.1.3 | Built for game version 2.5 | Status: compiles on 2.5, tested in game, not extensively
 
 ## What and why
 

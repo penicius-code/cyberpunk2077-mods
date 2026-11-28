@@ -1,7 +1,7 @@
 # SandevistanToggle
 
 A hotkey switches a Sandevistan-style slow motion on and off anywhere, including dialogues. Single-player only.
-Version 1.2 | Built on game version 2.31 | Status: 1.1 tested in game on 2.31 (2026-10-24); 1.2 not yet play-tested (offline mock passed)
+Version 1.2 | Built on game version 2.31 | Status: 1.1 tested in game on 2.31 (2026-10-24); 1.2 tested in game, not extensively (offline mock passed)
 
 Published on Nexus Mods as "SandevistanToggle Manual Time Dilation Hotkey" (version 1.1 there): <https://www.nexusmods.com/cyberpunk2077/mods/28747>
 

@@ -1,7 +1,7 @@
 # Calm Exit
 
 Getting out of a car outside combat no longer draws a weapon. Single-player only.
-Version 1.0.0 | Built for game version 2.5 | Status: compiles on 2.5, not yet play-tested
+Version 1.0.0 | Built for game version 2.5 | Status: compiles on 2.5, tested in game, not extensively
 
 ## What and why
 

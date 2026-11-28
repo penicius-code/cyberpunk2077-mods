@@ -1,7 +1,7 @@
 # Sound Gains
 
 Sets the volume of custom sounds from other sound mods through AudioXL, from one tuning table. Single-player only.
-Version 1.0.1 | For game version 2.5 | Status: 1.0.0 confirmed in game (2026-10-27, game 2.31); 1.0.1 not run in game
+Version 1.0.1 | For game version 2.5 | Status: 1.0.0 confirmed in game (2026-10-27, game 2.31); 1.0.1 tested in game, not extensively
 
 ## What and why
 

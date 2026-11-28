@@ -1,7 +1,7 @@
 # Vehicle Actions
 
 A Cyber Engine Tweaks window with buttons for the car you sit in or aim at: locks, engine, power, lights, doors, windows, trunk, hood, and every Enhanced Vehicle System key action. Single-player only.
-Version 1.8.0 | Built for game version 2.5 (1.0.0 on 2.31) | Status: 1.0.0 confirmed working in game (2026-11-05, 2.31); 1.1.0 to 1.8.0 not yet play-tested
+Version 1.8.0 | Built for game version 2.5 (1.0.0 on 2.31) | Status: 1.0.0 confirmed working in game (2026-11-05, 2.31); 1.1.0 to 1.8.0 tested in game, not extensively
 
 ## What and why
 

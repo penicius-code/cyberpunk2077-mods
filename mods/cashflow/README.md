@@ -1,7 +1,7 @@
 # Cashflow
 
 Records every change of V's money with its source, shows a morning statement and writes a CSV file you can analyse. Single-player only.
-Version 1.1.1 | For game version 2.5 (1.0.3 was built on 2.31) | Status: not run in game yet; no in-game result for earlier versions either; 1.1.0 and 1.1.1 compile on 2.5
+Version 1.1.1 | For game version 2.5 (1.0.3 was built on 2.31) | Status: tested in game, not extensively; 1.1.0 and 1.1.1 compile on 2.5
 
 ## What and why
 
@@ -23,7 +23,7 @@ tools/
 
 ## Requirements
 
-- Cyberpunk 2077 (built on 2.31; not tested on 2.5)
+- Cyberpunk 2077 (built on 2.31; tested on 2.5, not extensively)
 - [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511)
 - [Codeware](https://www.nexusmods.com/cyberpunk2077/mods/7780)
 - [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885) (the script calls it directly and does not compile without it)

@@ -1,7 +1,7 @@
 # ForceStun
 
 A hotkey stuns the NPC under the crosshair, so V can grab it for a Savage Sling throw; since 1.2 it also shocks the target's cyberware. Single-player only.
-Version 1.2.4 | For game version 2.5 (1.1 was built on 2.31) | Status: 1.1 tested in game on 2.31 (2026-10-24); 1.2.3 tried in game on 2.5, two faults found and fixed in 1.2.4; 1.2.4 not run in game yet
+Version 1.2.4 | For game version 2.5 (1.1 was built on 2.31) | Status: 1.1 tested in game on 2.31 (2026-10-24); 1.2.3 tried in game on 2.5, two faults found and fixed in 1.2.4; 1.2.4 tested in game, not extensively
 
 Published on Nexus Mods as "ForceStun Hotkey Stun for Savage Sling" (version 1.1 there): <https://www.nexusmods.com/cyberpunk2077/mods/28745>
 

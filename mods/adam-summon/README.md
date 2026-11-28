@@ -1,7 +1,7 @@
 # Adam Summon
 
 A CET window with one toggle that starts the Lore-Accurate Adam Smasher encounter wherever you are, at any wanted level. Single-player only.
-Version 1.0.0 | Built for game version 2.5 | Status: not run in game yet; offline mock test 20 of 20
+Version 1.0.0 | Built for game version 2.5 | Status: tested in game, not extensively; offline mock test 20 of 20
 
 ## What and why
 

@@ -1,7 +1,7 @@
 # Vehicle Camera Hold FPP
 
 Holding the vehicle camera button jumps straight back to first person; a tap cycles the views as before. Single-player only.
-Version 1.1.0 | Built for game version 2.5 (1.0.0 was for 2.31) | Status: compiles on 2.5, not yet play-tested; 1.0.0 has no written test record
+Version 1.1.0 | Built for game version 2.5 (1.0.0 was for 2.31) | Status: compiles on 2.5, tested in game, not extensively
 
 ## What and why
 

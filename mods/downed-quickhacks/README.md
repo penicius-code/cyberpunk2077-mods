@@ -1,7 +1,7 @@
 # Downed Quickhacks
 
 The quickhack wheel opens on downed and unconscious NPCs and on corpses, with only the quickhacks that make sense there. Single-player only.
-Version 1.0.1 | Built for game version 2.31 | Status: in use on 2.5, no written test record
+Version 1.0.1 | Built for game version 2.31 | Status: in use on 2.5, tested, not extensively
 
 ## What and why
 

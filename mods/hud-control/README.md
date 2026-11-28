@@ -1,7 +1,7 @@
 # HUD Control (with Scanner Pins)
 
 A Cyber Engine Tweaks window to hide HUD elements and set their opacity on top of Limited HUD, plus map pins that get world markers out to the scanner range. Single-player only.
-Version: HUD Control 1.1.2 (window 1.1.1), Scanner Pins 1.1.1 | Built for game version 2.5 and Limited HUD 2.23.2 | Status: not run in game yet (no version of either part has an in-game test record)
+Version: HUD Control 1.1.2 (window 1.1.1), Scanner Pins 1.1.1 | Built for game version 2.5 and Limited HUD 2.23.2 | Status: tested in game, not extensively
 
 ## What and why
 

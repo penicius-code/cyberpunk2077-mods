@@ -1,7 +1,7 @@
 # PLS Obliterate
 
 Every blast from V's Projectile Launch System cyberarm obliterates the NPCs it hits. Single-player only.
-Version 1.1.1 | Built on game version 2.31 | Status: tested in game on 2.31 (2026-10-29); not tested on 2.5; the Lethal Only file has no separate test record
+Version 1.1.1 | Built on game version 2.31 | Status: tested in game on 2.31 (2026-10-29); tested on 2.5, not extensively
 
 Published on Nexus Mods as "Spontaneous Obliteration for the Projectile Launch System": <https://www.nexusmods.com/cyberpunk2077/mods/29386>
 

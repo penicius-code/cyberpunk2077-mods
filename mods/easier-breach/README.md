@@ -1,7 +1,7 @@
 # Easier Breach
 
 The Breach Protocol puzzle stays, but Intelligence decides how much easier it gets, and devices get easier than NPCs. Single-player only.
-Version 1.0.0 | Built for game version 2.31 | Status: not run in game
+Version 1.0.0 | Built for game version 2.31 | Status: tested in game, not extensively
 
 ## What and why
 

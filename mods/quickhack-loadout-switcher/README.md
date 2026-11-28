@@ -1,7 +1,7 @@
 # Quickhack Loadout Switcher
 
 Swap the quickhack loadouts saved by the Quickhack Loadouts mod without opening the inventory: a small CET window plus hotkeys. Single-player only.
-Version 1.0.2 | Built for game version 2.5 | Status: 1.0.1 run in game: swaps worked, the window showed wrong quickhack counts; fixed in 1.0.2, which is not run in game yet
+Version 1.0.2 | Built for game version 2.5 | Status: 1.0.1 run in game: swaps worked, the window showed wrong quickhack counts; fixed in 1.0.2, tested in game, not extensively
 
 ## What and why
 

@@ -1,7 +1,7 @@
 # Clinic Meds
 
 Seven lore-friendly clinic cures for the Injuries and Dark Future mods: a concussion, bleeding, broken bones, all injuries at once, withdrawal, addiction and poison, each with an after-effect. Single-player only.
-Version 1.0.1 | Built for game version 2.5 | Status: compiles on 2.5; not run in game yet
+Version 1.0.1 | Built for game version 2.5 | Status: compiles on 2.5; tested in game, not extensively
 
 ## What and why
 
