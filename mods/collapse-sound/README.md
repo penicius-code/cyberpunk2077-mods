@@ -1,7 +1,7 @@
 # Collapse Sound
 
 System Collapse plays the Short Circuit zap instead of its own sound; optionally the target also gets Short Circuit's electrocution sparks. Single-player only.
-Version 1.2.2 | Built for game version 2.5 | Status: compiles on 2.5; tested in game, not extensively
+Version 1.2.2 | Built for game version 2.5 | Status: compiles on 2.5; tested in game
 
 ## What and why
 

@@ -1,7 +1,7 @@
 # Vehicle Savable
 
 Saves made while driving certain add-on cars and bikes load correctly, instead of putting V on the car roof. Single-player only.
-Version 1.0.0 | Built on game version 2.31 | Status: tested in game, not extensively
+Version 1.0.0 | Built on game version 2.31 | Status: tested in game
 
 ## What and why
 

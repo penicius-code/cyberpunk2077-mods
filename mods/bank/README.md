@@ -1,7 +1,7 @@
 # Bank
 
 A small bank in one Cyber Engine Tweaks window: an account with interest, deposits and withdrawals anywhere, personal loans and a credit score. Single-player only.
-Version 1.0.1 | Built for game version 2.5 | Status: tested in game, not extensively
+Version 1.0.1 | Built for game version 2.5 | Status: tested in game
 
 <img src="media/window.png" width="480" alt="The Cyberslop Bank account tab showing wallet and account balances, the interest tier, deposit and withdraw controls, and account history totals.">
 

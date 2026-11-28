@@ -1,7 +1,7 @@
 # Trunk Ammo
 
 Opening the trunk or hood of V's own car tops ammo up to the carry limit, paid in crafting components at the bench price. Single-player only.
-Version 1.1.1 | Built for game version 2.5 | Status: tested in game, not extensively
+Version 1.1.1 | Built for game version 2.5 | Status: tested in game
 
 ## What and why
 

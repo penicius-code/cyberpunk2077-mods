@@ -1,7 +1,7 @@
 # Tough Cars
 
 Cars only blow up from explosives, not from bullets, punches or crashes, and flipped cars no longer burn out. Single-player only.
-Version 1.0.0 | Built on game version 2.31 | Status: in use, tested, not extensively
+Version 1.0.0 | Built on game version 2.31 | Status: in use, tested
 
 ## What and why
 

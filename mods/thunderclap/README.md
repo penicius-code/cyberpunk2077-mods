@@ -1,7 +1,7 @@
 # Thunderclap
 
 A new legendary electric quickhack that knocks human enemies out instead of killing them. Single-player only.
-Version 1.3.1 | For game version 2.5 | Status: 1.1.0 confirmed in game on 2.31 (2026-11-08); 1.2.0 to 1.3.1 tested in game, not extensively; 1.3.1 compiles on 2.5
+Version 1.3.1 | For game version 2.5 | Status: 1.1.0 confirmed in game on 2.31 (2026-11-08); 1.2.0 to 1.3.1 tested in game; 1.3.1 compiles on 2.5
 
 ## What and why
 

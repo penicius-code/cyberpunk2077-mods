@@ -1,7 +1,7 @@
 # Stay Dead
 
 Open-world NPCs you killed stay away for game days, knocked-out ones for a shorter time, and knocked-out bodies are picked up after a while. Single-player only.
-Version 1.0.0 | Built for game version 2.31 | Status: compiles on 2.31 (0 errors); tested in game, not extensively
+Version 1.0.0 | Built for game version 2.31 | Status: compiles on 2.31 (0 errors); tested in game
 
 ## What and why
 

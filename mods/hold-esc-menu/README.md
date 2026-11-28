@@ -1,7 +1,7 @@
 # Hold Esc Menu
 
 The pause menu opens only after Esc is held for half a second, so a quick tap to close something does not open it by accident. Single-player only.
-Version 1.0.0 | For game version 2.5 | Status: tested in game, not extensively
+Version 1.0.0 | For game version 2.5 | Status: tested in game
 
 ## What and why
 

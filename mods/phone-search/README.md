@@ -7,7 +7,7 @@ Search every phone contact and thread, then open the thread or call. Single-play
 | | |
 |---|---|
 | Requires | CET, redscript |
-| Status | in use in my game and working; tested, not extensively |
+| Status | in use in my game and working; tested |
 
 There is no code in this folder. Install, uninstall, compatibility and known issues are in the [standalone README](https://github.com/penicius-code/cp2077-phone-search#readme).
 

@@ -7,7 +7,7 @@ Armour for enemies by what they visibly wear, their faction and their rank, plus
 | | |
 |---|---|
 | Requires | redscript, RED4ext, Mod Settings, Ped Damage Overhaul 2077 |
-| Status | in use in my game and working; 1.5.0 tested, not extensively (the 1.0.0 core was checked against a hit log on 2.31) |
+| Status | in use in my game and working; 1.5.0 tested (the 1.0.0 core was checked against a hit log on 2.31) |
 
 There is no code in this folder. Install, uninstall, compatibility and known issues are in the [standalone README](https://github.com/penicius-code/cp2077-enemy-armor#readme).
 

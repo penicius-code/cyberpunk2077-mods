@@ -7,7 +7,7 @@ Every shard in one window, newest first, with search and a reading pane. Single-
 | | |
 |---|---|
 | Requires | CET, redscript |
-| Status | 1.0.0 runs in my game, lightly used so far; 1.1.0 (shard audio) tested in game, not extensively |
+| Status | 1.0.0 runs in my game, lightly used so far; 1.1.0 (shard audio) tested in game |
 
 There is no code in this folder. Install, uninstall, compatibility and known issues are in the [standalone README](https://github.com/penicius-code/cp2077-shard-log#readme).
 

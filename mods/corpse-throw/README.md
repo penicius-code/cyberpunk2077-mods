@@ -1,7 +1,7 @@
 # Corpse Throw
 
 A hotkey puts the body under the crosshair on V's shoulder, ready for the game's Savage Sling throw. Single-player only.
-Version 1.1 | Built on game version 2.31 | Status: tested in game on 2.31 (2026-10-24); tested on 2.5, not extensively
+Version 1.1 | Built on game version 2.31 | Status: tested in game on 2.31 (2026-10-24); tested on 2.5
 
 Published on Nexus Mods as "Corpse Throw Savage Sling Dead NPCs": <https://www.nexusmods.com/cyberpunk2077/mods/28748>
 

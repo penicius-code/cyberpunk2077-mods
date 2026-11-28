@@ -10,7 +10,7 @@ Published on Nexus Mods as "Ragdoll Physics for Gorilla Arms Cyberware": <https:
 |---|---|
 | Requires | Cyber Engine Tweaks, redscript |
 | Latest version | 0.5.10 |
-| Status | 0.5.2 released and in use, 0.5.9 and 0.5.10 tested in game, not extensively |
+| Status | 0.5.2 released and in use, 0.5.9 and 0.5.10 tested in game |
 
 There is no code in this folder. Install, uninstall, settings and known issues are in the [standalone README](https://github.com/penicius-code/cp2077-gorilla-yeet#readme).
 

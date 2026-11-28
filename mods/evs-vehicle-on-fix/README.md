@@ -1,7 +1,7 @@
 # EVS Vehicle On Fix
 
 An add-on for Enhanced Vehicle System: a car whose engine V switched off stays off after V gets out, and the car radio is muffled correctly in third person. Single-player only.
-Version 1.1.0 | Built on game version 2.31 | Status: compiles (with and without EVS), tested in game, not extensively
+Version 1.1.0 | Built on game version 2.31 | Status: compiles (with and without EVS), tested in game
 
 ## What and why
 

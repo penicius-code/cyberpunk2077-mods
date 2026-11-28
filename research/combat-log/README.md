@@ -1,7 +1,7 @@
 # Combat Log
 
 A read-only hit logger with a report script, used to tune damage and armour, for Cyberpunk 2077. Single-player only.
-Version 1.4.0 | Built for game version 2.5 with Much Better AI 3.0 | Status: earlier versions in use from late October 2026 on 2.31; 1.4.0 compiles on 2.5 (0 errors) and is tested in game, not extensively
+Version 1.4.0 | Built for game version 2.5 with Much Better AI 3.0 | Status: earlier versions in use from late October 2026 on 2.31; 1.4.0 compiles on 2.5 (0 errors) and is tested in game
 
 ## The question
 

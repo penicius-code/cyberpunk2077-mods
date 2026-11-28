@@ -1,7 +1,7 @@
 # Gamma Slider
 
 Change the game's gamma from a Cyber Engine Tweaks window or with hotkeys, without the pause menu. Single-player only.
-Version 1.1.0 | Built on game version 2.31 | Status: 1.0.0 loaded in game on 2.31; 1.1.0 tested in game, not extensively
+Version 1.1.0 | Built on game version 2.31 | Status: 1.0.0 loaded in game on 2.31; 1.1.0 tested in game
 
 ## What and why
 
@@ -18,7 +18,7 @@ package/
 
 ## Requirements
 
-- Cyberpunk 2077 (built on 2.31; tested on 2.5, not extensively)
+- Cyberpunk 2077 (built on 2.31; tested on 2.5)
 - [Cyber Engine Tweaks](https://www.nexusmods.com/cyberpunk2077/mods/107)
 
 Requirements are not bundled. Install them first.

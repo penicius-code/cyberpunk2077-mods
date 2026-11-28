@@ -7,7 +7,7 @@ Adds an Oxygen reserve on top of stamina that runs down with sustained effort. S
 | | |
 |---|---|
 | Requires | redscript, TweakXL, Dark Future |
-| Status | 1.3.1 in use in my game and working; 1.3.2 compiles on 2.5, tested in game, not extensively |
+| Status | 1.3.1 in use in my game and working; 1.3.2 compiles on 2.5, tested in game |
 
 There is no code in this folder. Install, uninstall, compatibility and known issues are in the [standalone README](https://github.com/penicius-code/cp2077-endurance#readme).
 

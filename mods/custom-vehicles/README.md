@@ -8,7 +8,7 @@ Vehicle performance tuned from measurements: a bench logger times acceleration a
 |---|---|
 | Requires | Cyber Engine Tweaks; Cyber Vehicle Overhaul 2.1 (for Custom Vehicles) |
 | Latest version | Custom Vehicles 1.2.5, Vehicle Bench 1.2.1 |
-| Status | 1.0.0 to 1.2.2 benched in game; 1.2.3 to 1.2.5 tested in game, not extensively |
+| Status | 1.0.0 to 1.2.2 benched in game; 1.2.3 to 1.2.5 tested in game |
 
 There is no code in this folder. Install, uninstall, compatibility and known issues are in the [standalone README](https://github.com/penicius-code/cp2077-custom-vehicles#readme).
 

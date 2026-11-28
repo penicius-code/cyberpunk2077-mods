@@ -1,7 +1,7 @@
 # Parts Courier
 
 A CET window to order crafting components in bulk, with bulk prices and a Street Cred discount, delivered by drone to a dealer locker or your apartment. Single-player only.
-Version 1.0.1 | Built for game version 2.5 | Status: compiles on 2.5; tested in game, not extensively; offline mock test 25 of 25
+Version 1.0.1 | Built for game version 2.5 | Status: compiles on 2.5; tested in game; offline mock test 25 of 25
 
 ## What and why
 

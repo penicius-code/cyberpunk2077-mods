@@ -1,7 +1,7 @@
 # Merc Stims
 
 A merc's pharmacy for Dark Future: 29 lore-friendly consumables (CP2020 / RED names where canon has them, corp products otherwise) built on real pharmacology, sold at medics, black-market medics and a Virtual Atelier store. Single-player only.
-Version 1.2.1 | Built for game version 2.5 | Status: compiles on 2.5; tested in game, not extensively
+Version 1.2.1 | Built for game version 2.5 | Status: compiles on 2.5; tested in game
 
 ## What and why
 

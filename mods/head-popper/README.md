@@ -1,7 +1,7 @@
 # Head Popper
 
 A hotkey pops the head of the NPC under the crosshair. Single-player only.
-Version 1.4.1 | For game version 2.5 (1.3 was built on 2.31) | Status: 1.3 tested in game on 2.31 (2026-10-24); 1.4.1 compiles on 2.5, tested in game, not extensively
+Version 1.4.1 | For game version 2.5 (1.3 was built on 2.31) | Status: 1.3 tested in game on 2.31 (2026-10-24); 1.4.1 compiles on 2.5, tested in game
 
 Published on Nexus Mods as "Head Popper CET" (version 1.3 there): <https://www.nexusmods.com/cyberpunk2077/mods/28767>
 
