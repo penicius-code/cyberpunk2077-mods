@@ -1,7 +1,7 @@
 # Auto Overclock
 
 Executing a quickhack that is greyed out only for lack of RAM switches Overclock on, uploads the quickhack in the same press (the missing RAM is paid with health, the vanilla Overclock rule) and switches Overclock off 3 seconds later. Single-player only.
-Version 1.0.2 | Built for game version 2.5 | Status: 1.0.1 run in game: Overclock switched on but the quickhack was not sent in the same press; fixed in 1.0.2, tested in game, not extensively
+Version 1.0.2 | Built for game version 2.5 | Status: tested in game, not extensively
 
 ## What and why
 

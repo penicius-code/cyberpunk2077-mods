@@ -1,7 +1,7 @@
 # Corpse Ragdoll
 
 Dead human enemies that keep twitching or crawling on the floor go limp and stay limp. Single-player only.
-Version 1.0.1 | For game version 2.5 | Status: 1.0.0 run in game on 2.5 with two failures seen; 1.0.1 tested in game, not extensively
+Version 1.0.1 | For game version 2.5 | Status: tested in game on 2.5, not extensively
 
 ## What and why
 
