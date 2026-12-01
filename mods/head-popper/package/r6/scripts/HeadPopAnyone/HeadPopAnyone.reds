@@ -1,6 +1,7 @@
 // HeadPopAnyone.reds
 // REDscript helper for the HeadPopAnyone CET mod.
 // Install: Drop into r6/scripts/HeadPopAnyone/
+// 1.5: partial head gore by default (skull opens, head stays on); Mod Settings > Head Popper > Effect > Full head explosion brings the full pop back.
 // 1.4.1: Mod Settings > Head Popper > Debug > Debug log (default off): FTLog lines to CET gamelog.log, Lua lines via HeadPopHelper.LogOn().
 // 1.4: flat RAM cost per pop (Mod Settings > Head Popper, default 20), paid by HeadPopHelper.PayRam().
 
@@ -13,6 +14,12 @@ public class HeadPopSettings extends ScriptableSystem {
     @runtimeProperty("ModSettings.min", "0")
     @runtimeProperty("ModSettings.max", "100")
     public let ramCost: Int32 = 20;
+
+    @runtimeProperty("ModSettings.mod", "Head Popper")
+    @runtimeProperty("ModSettings.category", "Effect")
+    @runtimeProperty("ModSettings.displayName", "Full head explosion")
+    @runtimeProperty("ModSettings.description", "Off: the skull bursts open and the head stays on (partial gore). On: the whole head pops off.")
+    public let fullPop: Bool = false;
 
     @runtimeProperty("ModSettings.mod", "Head Popper")
     @runtimeProperty("ModSettings.category", "Debug")
@@ -41,6 +48,11 @@ public class HeadPopHelper {
         if HeadPopHelper.LogOn() {
             FTLog("[HeadPopAnyone] " + msg);
         }
+    }
+
+    public static func FullPop() -> Bool {
+        let settings: ref<HeadPopSettings> = GameInstance.GetScriptableSystemsContainer(GetGameInstance()).Get(n"HeadPopSettings") as HeadPopSettings;
+        return IsDefined(settings) && settings.fullPop;
     }
 
     public static func RamCost() -> Int32 {
@@ -87,8 +99,14 @@ public class HeadPopHelper {
         }
 
         // Apply our custom status effect that contains the ForceDismembermentEffector
-        // (defined in HeadPopAnyone.yaml via TweakXL)
-        StatusEffectHelper.ApplyStatusEffect(puppet, t"BaseStatusEffect.HeadPopAnyone_Pop");
+        // (defined in HeadPopAnyone.yaml via TweakXL): HOLE = partial (default), COARSE = full pop
+        if HeadPopHelper.FullPop() {
+            HeadPopHelper.Log("PopHead: full head explosion");
+            StatusEffectHelper.ApplyStatusEffect(puppet, t"BaseStatusEffect.HeadPopAnyone_Pop");
+        } else {
+            HeadPopHelper.Log("PopHead: partial (skull open)");
+            StatusEffectHelper.ApplyStatusEffect(puppet, t"BaseStatusEffect.HeadPopAnyone_PopPartial");
+        }
 
         return true;
     }

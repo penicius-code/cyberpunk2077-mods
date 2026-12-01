@@ -1,4 +1,4 @@
--- ForceStun 1.2.4
+-- ForceStun 1.3.0
 -- Apply ActualStun to crosshair target via hotkey
 -- Works with Gorilla Arms equipped - no weapon swap needed.
 -- Pipeline: ForceStun → ActualStun on NPC → Grapple prompt appears → SavageSlingAlways → Throw
@@ -8,6 +8,7 @@
 -- applies the stun with the Mod Settings duration, silent shock damage (a would-be kill becomes an Unconscious
 -- knockout) and the electrified look; 1.2.1: RAM cost. Settings: Mod Settings > ForceStun. Without the add-on this file falls back
 -- to the 1.1 behaviour.
+-- 1.3.0: tap = single target (fires on key release); hold 0.3 s = area zap around the target (ShockArea).
 -- Place in: bin/x64/plugins/cyber_engine_tweaks/mods/ForceStun/init.lua
 
 local settings = {
@@ -127,13 +128,11 @@ local function PlainStun(target)
 end
 
 registerForEvent('onInit', function()
-    print("[ForceStun] Loaded! Use hotkey to stun targeted NPC.")
+    print("[ForceStun] Loaded! Tap the hotkey to stun the targeted NPC, hold it for the area zap.")
 end)
 
--- 1.2.4: registerInput instead of registerHotkey: a CET hotkey only fires when no other key is held, so it never
--- fired while walking (W) or zoomed (right mouse). Same id, so the existing binding (F3) stays. Fires on key down.
-registerInput("ForceStunTarget", "Force Stun Target (for Savage Sling)", function(isDown)
-    if not isDown then return end
+-- One press. area = false: tap (single target). area = true: the key was held (area zap around the target).
+local function Fire(area)
     local player = Game.GetPlayer()
     if not player then return end
 
@@ -150,15 +149,25 @@ registerInput("ForceStunTarget", "Force Stun Target (for Savage Sling)", functio
 
     local sys = GetShockSystem()
     if sys then
-        local ok, res = pcall(function() return sys:Shock(target) end)
+        local ok, res = pcall(function()
+            if area then return sys:ShockArea(target) end
+            return sys:Shock(target)
+        end)
         if ok and shockMessages[res] then
             print(shockMessages[res])
             return
         end
-        local cost, have = nil, nil
-        if ok and type(res) == "string" then cost, have = res:match("^noram:(%d+):(%d+)$") end
+        local cost, have, hit, kos = nil, nil, nil, nil
+        if ok and type(res) == "string" then
+            cost, have = res:match("^noram:(%d+):(%d+)$")
+            hit, kos = res:match("^area:(%d+):(%d+)$")
+        end
         if cost then
             print("[ForceStun] Not enough RAM (" .. have .. " / " .. cost .. ")")
+            return
+        end
+        if hit then
+            print("[ForceStun] Area zap: " .. hit .. " shocked, " .. kos .. " knocked out.")
             return
         end
         if ok and res == "none" then
@@ -171,4 +180,49 @@ registerInput("ForceStunTarget", "Force Stun Target (for Savage Sling)", functio
         print("[ForceStun] Shock add-on (r6\\scripts\\ForceStun) not loaded, using the plain stun")
     end
     PlainStun(target)
+end
+
+-- Hold time from Mod Settings (a method call: CET reads script fields as nil). 0.3 s without the add-on.
+local function HoldTime()
+    local sys = GetShockSystem()
+    if sys then
+        local ok, t = pcall(function() return sys:GetHoldTime() end)
+        if ok and type(t) == "number" and t >= 0.1 and t <= 2.0 then return t end
+    end
+    return 0.3
+end
+
+-- 1.3.0: tap = single target, fired when the key is released before the hold time; held for the hold time
+-- (0.3 s) = area zap, fired while the key is still down.
+-- pressed = the key is physically down; down = a press is still waiting to become a tap or an area zap.
+local hold = { pressed = false, down = false, time = 0.0, limit = 0.3 }
+
+-- 1.2.4: registerInput instead of registerHotkey: a CET hotkey only fires when no other key is held, so it never
+-- fired while walking (W) or zoomed (right mouse). Same id, so the existing binding (F3) stays.
+registerInput("ForceStunTarget", "Force Stun Target (tap) / area zap (hold)", function(isDown)
+    if isDown then
+        if hold.pressed then return end  -- key repeat: one press = one tap or one area zap
+        hold.pressed = true
+        hold.down = true
+        hold.time = 0.0
+        hold.limit = HoldTime()
+    else
+        hold.pressed = false
+        if hold.down then
+            -- released before the hold time: the tap. (After an area zap hold.down is already false.)
+            hold.down = false
+            Fire(false)
+        end
+    end
 end)
+
+registerForEvent('onUpdate', function(delta)
+    if not hold.down then return end
+    -- a frame counts 0.1 s at most, so one long hitch can't turn a tap into an area zap
+    hold.time = hold.time + math.min(delta or 0, 0.1)
+    if hold.time >= hold.limit then
+        hold.down = false
+        Fire(true)
+    end
+end)
+

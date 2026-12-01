@@ -1,7 +1,10 @@
-// ForceStun 1.2.4: shock add-on (1.2.1: RAM cost; 1.2.2: review fixes; 1.2.3: Mod Settings Debug log ->
+// ForceStun 1.3.0: shock add-on (1.2.1: RAM cost; 1.2.2: review fixes; 1.2.3: Mod Settings Debug log ->
 // FTLog lines in the CET gamelog.log, default off).
+// 1.3.0 (2026-12-01): tap = single target (20 base damage, 4 RAM); holding the key 0.3 s = area zap (the aimed
+// target and every enemy within 7 m of it, 100 base damage, 15 RAM flat). Damage scales by faction (prone x1.5,
+// hardened x0.5, Animals x0.75) and prone targets are stunned 10 s.
 // The CET hotkey (bin\x64\plugins\cyber_engine_tweaks\mods\ForceStun\init.lua) picks the NPC and calls
-// ForceStunShockSystem.Shock(target). This file applies the stun with the Mod Settings duration, the silent shock
+// ForceStunShockSystem.Shock(target) or ShockArea(target). This file applies the stun with the Mod Settings duration, the silent shock
 // damage (a would-be kill becomes an Unconscious knockout; 1.2.4: was System Collapse), the electrified look and the experimental options.
 // Records: r6\tweaks\ForceStun\ForceStunShock.yaml. No hooks, no saved state.
 
@@ -32,8 +35,18 @@ public class ForceStunShockSettings extends ScriptableSystem {
   @runtimeProperty("ModSettings.mod", "ForceStun")
   @runtimeProperty("ModSettings.category", "Stun")
   @runtimeProperty("ModSettings.category.order", "1")
-  @runtimeProperty("ModSettings.displayName", "RAM cost")
-  @runtimeProperty("ModSettings.description", "Flat RAM taken per N (perks and cyberdeck don't change it). Not enough RAM: nothing happens. A press that stuns nobody costs nothing. 0 = free.")
+  @runtimeProperty("ModSettings.displayName", "Stun duration on shock-prone targets (s)")
+  @runtimeProperty("ModSettings.description", "Stun time for targets whose chrome is prone to the shock (Maelstrom, Scavengers and their androids). Used when Faction susceptibility is on.")
+  @runtimeProperty("ModSettings.step", "0.1")
+  @runtimeProperty("ModSettings.min", "0.5")
+  @runtimeProperty("ModSettings.max", "30.0")
+  public let proneStunDuration: Float = 10.0;
+
+  @runtimeProperty("ModSettings.mod", "ForceStun")
+  @runtimeProperty("ModSettings.category", "Stun")
+  @runtimeProperty("ModSettings.category.order", "1")
+  @runtimeProperty("ModSettings.displayName", "Tap RAM cost")
+  @runtimeProperty("ModSettings.description", "Flat RAM taken per tap (perks and cyberdeck don't change it). Not enough RAM: nothing happens. A tap that stuns nobody costs nothing. 0 = free.")
   @runtimeProperty("ModSettings.step", "1")
   @runtimeProperty("ModSettings.min", "0")
   @runtimeProperty("ModSettings.max", "20")
@@ -42,12 +55,12 @@ public class ForceStunShockSettings extends ScriptableSystem {
   @runtimeProperty("ModSettings.mod", "ForceStun")
   @runtimeProperty("ModSettings.category", "Shock")
   @runtimeProperty("ModSettings.category.order", "2")
-  @runtimeProperty("ModSettings.displayName", "Shock damage (HP)")
-  @runtimeProperty("ModSettings.description", "Health taken from the target on every N. Silent: no aggro, no crime, ignores armor. If it would kill, the target is knocked out instead (falls unconscious, like a non-lethal takedown); bosses and knockout-immune targets stop at 1 HP. 0 = no damage.")
+  @runtimeProperty("ModSettings.displayName", "Tap shock damage (HP)")
+  @runtimeProperty("ModSettings.description", "Base health taken from the target on a tap, before Faction susceptibility. Silent: no aggro, no crime, ignores armor. If it would kill, the target is knocked out instead (falls unconscious, like a non-lethal takedown); bosses and knockout-immune targets stop at 1 HP. 0 = no damage.")
   @runtimeProperty("ModSettings.step", "1")
   @runtimeProperty("ModSettings.min", "0")
   @runtimeProperty("ModSettings.max", "500")
-  public let damage: Int32 = 10;
+  public let damage: Int32 = 20;
 
   @runtimeProperty("ModSettings.mod", "ForceStun")
   @runtimeProperty("ModSettings.category", "Shock")
@@ -70,8 +83,75 @@ public class ForceStunShockSettings extends ScriptableSystem {
   public let look: ForceStunShockLook = ForceStunShockLook.Both;
 
   @runtimeProperty("ModSettings.mod", "ForceStun")
-  @runtimeProperty("ModSettings.category", "Experimental")
+  @runtimeProperty("ModSettings.category", "Area zap (hold the key)")
   @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Hold time (s)")
+  @runtimeProperty("ModSettings.description", "Holding the key this long fires the area zap. A shorter press is the single-target tap, which fires when the key is released.")
+  @runtimeProperty("ModSettings.step", "0.05")
+  @runtimeProperty("ModSettings.min", "0.15")
+  @runtimeProperty("ModSettings.max", "1.0")
+  public let holdTime: Float = 0.3;
+
+  @runtimeProperty("ModSettings.mod", "ForceStun")
+  @runtimeProperty("ModSettings.category", "Area zap (hold the key)")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Area radius (m)")
+  @runtimeProperty("ModSettings.description", "The area zap hits the aimed target and every enemy within this distance of it: hostile NPCs, or NPCs of the target's own faction. Never friends, companions, vendors or civilians.")
+  @runtimeProperty("ModSettings.step", "0.5")
+  @runtimeProperty("ModSettings.min", "1.0")
+  @runtimeProperty("ModSettings.max", "20.0")
+  public let areaRadius: Float = 7.0;
+
+  @runtimeProperty("ModSettings.mod", "ForceStun")
+  @runtimeProperty("ModSettings.category", "Area zap (hold the key)")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Area shock damage (HP)")
+  @runtimeProperty("ModSettings.description", "Base health taken from every target of the area zap, before Faction susceptibility. Same silent damage and knockout rule as the tap. 0 = no damage.")
+  @runtimeProperty("ModSettings.step", "5")
+  @runtimeProperty("ModSettings.min", "0")
+  @runtimeProperty("ModSettings.max", "1000")
+  public let areaDamage: Int32 = 100;
+
+  @runtimeProperty("ModSettings.mod", "ForceStun")
+  @runtimeProperty("ModSettings.category", "Area zap (hold the key)")
+  @runtimeProperty("ModSettings.category.order", "3")
+  @runtimeProperty("ModSettings.displayName", "Area RAM cost")
+  @runtimeProperty("ModSettings.description", "Flat RAM taken per area zap, whatever the number of targets. Not enough RAM: nothing happens. 0 = free.")
+  @runtimeProperty("ModSettings.step", "1")
+  @runtimeProperty("ModSettings.min", "0")
+  @runtimeProperty("ModSettings.max", "50")
+  public let areaRamCost: Int32 = 15;
+
+  @runtimeProperty("ModSettings.mod", "ForceStun")
+  @runtimeProperty("ModSettings.category", "Faction susceptibility")
+  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "Faction susceptibility")
+  @runtimeProperty("ModSettings.description", "On: shock damage (tap and area) scales with the target's chrome, and prone targets are stunned longer. Prone: Maelstrom, Scavengers and their androids. Hardened: Tyger Claws, Voodoo Boys, Arasaka, NetWatch, Militech, 6th Street, Kang Tao, Biotechnica, MaxTac, netrunners, bosses. Animals x0.75. Off: everyone takes the base damage and the normal stun.")
+  public let factionScaling: Bool = true;
+
+  @runtimeProperty("ModSettings.mod", "ForceStun")
+  @runtimeProperty("ModSettings.category", "Faction susceptibility")
+  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "Damage on prone targets (%)")
+  @runtimeProperty("ModSettings.description", "Share of the base damage a shock-prone target takes. 150 = the Short Circuit factor Cyberslop Quickhack Realism uses on heavy chrome.")
+  @runtimeProperty("ModSettings.step", "5")
+  @runtimeProperty("ModSettings.min", "100")
+  @runtimeProperty("ModSettings.max", "300")
+  public let proneMult: Int32 = 150;
+
+  @runtimeProperty("ModSettings.mod", "ForceStun")
+  @runtimeProperty("ModSettings.category", "Faction susceptibility")
+  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.displayName", "Damage on hardened targets (%)")
+  @runtimeProperty("ModSettings.description", "Share of the base damage a target with ICE / surge protection takes.")
+  @runtimeProperty("ModSettings.step", "5")
+  @runtimeProperty("ModSettings.min", "0")
+  @runtimeProperty("ModSettings.max", "100")
+  public let hardenedMult: Int32 = 50;
+
+  @runtimeProperty("ModSettings.mod", "ForceStun")
+  @runtimeProperty("ModSettings.category", "Experimental")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Electrified gameplay (experimental)")
   @runtimeProperty("ModSettings.description", "For the electrified time. Chrome offline: the target can't use cyberware (like the Cyberware Malfunction quickhack), the stun is kept. Convulsions after the stun: chrome offline, and when the stun ends the target convulses for the rest of the electrified time (skipped if grabbed or down). Convulsions at once: starts right away and replaces the stun, so the Savage Sling grab is lost.")
   @runtimeProperty("ModSettings.displayValues.Off", "Off (look only)")
@@ -82,7 +162,7 @@ public class ForceStunShockSettings extends ScriptableSystem {
 
   @runtimeProperty("ModSettings.mod", "ForceStun")
   @runtimeProperty("ModSettings.category", "Debug")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "6")
   @runtimeProperty("ModSettings.displayName", "Debug log")
   @runtimeProperty("ModSettings.description", "On: every press writes the target, HP, damage, RAM, immunity and the result to the CET gamelog.log. For testing.")
   public let debugLog: Bool = false;
@@ -296,16 +376,132 @@ public class ForceStunShockSystem extends ScriptableSystem {
     return false;
   }
 
-  // Called from CET. Result: "ko", "stun", "vanilla" (stunned without Buttslinger), "immune" (stun refused, nothing
-  // done, no RAM taken), "noram:<cost>:<have>" (nothing done) or "none".
-  public final func Shock(targetObj: ref<GameObject>) -> String {
-    let npc: ref<ScriptedPuppet> = targetObj as ScriptedPuppet;
-    let game: GameInstance;
-    let settings: ref<ForceStunShockSettings>;
-    let ses: ref<StatusEffectSystem>;
-    let id: EntityID;
-    let stunSecs: Float = 4.6;
-    let dmg: Int32 = 10;
+  public static func Affiliation(npc: ref<ScriptedPuppet>) -> gamedataAffiliation {
+    let record: wref<Character_Record> = TweakDBInterface.GetCharacterRecord(npc.GetRecordID());
+    if !IsDefined(record) || !IsDefined(record.Affiliation()) {
+      return gamedataAffiliation.Unaffiliated;
+    }
+    return record.Affiliation().Type();
+  }
+
+  // 1.3.0: how a target's chrome takes the shock.
+  //   1 prone: heavy exposed or scavenged chrome with no ICE (Maelstrom, Scavengers, their androids)
+  //   0 normal
+  //  -1 hardened: ICE / surge protection. Same factions as Cyberslop Quickhack Realism's faction ICE (Tyger Claws,
+  //     Voodoo Boys, Arasaka, Militech, 6th Street, Kang Tao, Biotechnica) plus NetWatch, MaxTac, netrunners, bosses
+  //  -2 little chrome to short out: Animals (Quickhack Realism's Short Circuit factor, x0.75)
+  public static func Band(npc: ref<ScriptedPuppet>) -> Int32 {
+    let n: ref<NPCPuppet> = npc as NPCPuppet;
+    let name: String;
+    if npc.IsBoss() || npc.IsNetrunnerPuppet() {
+      return -1;
+    }
+    if IsDefined(n) {
+      if Equals(n.GetNPCRarity(), gamedataNPCRarity.MaxTac) {
+        return -1;
+      }
+      name = TDBID.ToStringDEBUG(npc.GetRecordID());
+      if StrBeginsWith(name, "Character.maxtac_") || StrBeginsWith(name, "Character.prevention_maxtac_") || StrBeginsWith(name, "Character.q305_maxtac_") {
+        return -1;
+      }
+    }
+    switch ForceStunShockSystem.Affiliation(npc) {
+      case gamedataAffiliation.Maelstrom:
+      case gamedataAffiliation.MaelstromAndroid:
+      case gamedataAffiliation.Scavengers:
+      case gamedataAffiliation.ScavengersAndroid:
+        return 1;
+      case gamedataAffiliation.TygerClaws:
+      case gamedataAffiliation.VoodooBoys:
+      case gamedataAffiliation.Arasaka:
+      case gamedataAffiliation.NetWatch:
+      case gamedataAffiliation.Militech:
+      case gamedataAffiliation.SixthStreet:
+      case gamedataAffiliation.SixthStreetAndroid:
+      case gamedataAffiliation.KangTao:
+      case gamedataAffiliation.Biotechnica:
+        return -1;
+      case gamedataAffiliation.Animals:
+        return -2;
+    }
+    return 0;
+  }
+
+  // Base damage x the target's band (Mod Settings percentages; Animals fixed x0.75).
+  public static func ScaledDamage(npc: ref<ScriptedPuppet>, base: Int32, settings: ref<ForceStunShockSettings>) -> Int32 {
+    let prone: Int32 = 150;
+    let hardened: Int32 = 50;
+    let mult: Float = 1.0;
+    let band: Int32;
+    if base <= 0 {
+      return 0;
+    }
+    if IsDefined(settings) {
+      if !settings.factionScaling {
+        return base;
+      }
+      prone = settings.proneMult;
+      hardened = settings.hardenedMult;
+    }
+    band = ForceStunShockSystem.Band(npc);
+    if band == 1 {
+      mult = Cast<Float>(prone) / 100.0;
+    }
+    if band == -1 {
+      mult = Cast<Float>(hardened) / 100.0;
+    }
+    if band == -2 {
+      mult = 0.75;
+    }
+    return Max(0, RoundF(Cast<Float>(base) * mult));
+  }
+
+  // Stun time: the normal duration, or the prone duration for prone targets.
+  public static func StunSeconds(npc: ref<ScriptedPuppet>, settings: ref<ForceStunShockSettings>) -> Float {
+    if !IsDefined(settings) {
+      return ForceStunShockSystem.Band(npc) == 1 ? 10.0 : 4.6;
+    }
+    if settings.factionScaling && ForceStunShockSystem.Band(npc) == 1 {
+      return MaxF(0.5, settings.proneStunDuration);
+    }
+    return MaxF(0.5, settings.stunDuration);
+  }
+
+  // Hold time for the area zap, read by the CET file (CET can't read script fields).
+  public final func GetHoldTime() -> Float {
+    let settings: ref<ForceStunShockSettings> = ForceStunShockSettings.Get(this.GetGameInstance());
+    if !IsDefined(settings) {
+      return 0.3;
+    }
+    return ClampF(settings.holdTime, 0.15, 1.0);
+  }
+
+  // Flat RAM. "" when paid (or free), else "noram:<cost>:<have>" with nothing taken.
+  private final func PayRam(game: GameInstance, base: Int32) -> String {
+    let ram: Int32 = ForceStunShockSystem.RamCost(game, base);
+    let player: ref<PlayerPuppet>;
+    let have: Float;
+    if ram <= 0 {
+      return "";
+    }
+    player = GetPlayer(game);
+    have = GameInstance.GetStatPoolsSystem(game).GetStatPoolValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatPoolType.Memory, false);
+    if have < Cast<Float>(ram) {
+      ForceStunShockSettings.Log(game, "result noram: have " + FloatToString(have) + ", cost " + IntToString(ram));
+      return "noram:" + IntToString(ram) + ":" + IntToString(FloorF(have));
+    }
+    GameInstance.GetStatPoolsSystem(game).RequestChangingStatPoolValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatPoolType.Memory, -Cast<Float>(ram), player, false, false);
+    return "";
+  }
+
+  // One target: silent damage (or knockout), stun, electrified look. Result: "ko", "stun", "vanilla" (stunned
+  // without Buttslinger) or "immune" (stun refused; damage and look still applied).
+  private final func Zap(npc: ref<ScriptedPuppet>, baseDmg: Int32, settings: ref<ForceStunShockSettings>) -> String {
+    let game: GameInstance = npc.GetGame();
+    let ses: ref<StatusEffectSystem> = GameInstance.GetStatusEffectSystem(game);
+    let id: EntityID = npc.GetEntityID();
+    let stunSecs: Float = ForceStunShockSystem.StunSeconds(npc, settings);
+    let dmg: Int32 = ForceStunShockSystem.ScaledDamage(npc, baseDmg, settings);
     let elecSecs: Float = 5.0;
     let look: ForceStunShockLook = ForceStunShockLook.Both;
     let exp: ForceStunShockExperimental = ForceStunShockExperimental.Off;
@@ -315,46 +511,12 @@ public class ForceStunShockSystem extends ScriptableSystem {
     let knockedOut: Bool = false;
     let humanoid: Bool;
     let cb: ref<ForceStunConvulseCallback>;
-    let ramBase: Int32 = 4;
-    let ram: Int32;
-    let have: Float;
-    let player: ref<PlayerPuppet>;
-    let preStun: TweakDBID;
-    if !IsDefined(npc) || !ScriptedPuppet.IsActive(npc) {
-      ForceStunShockSettings.Log(GetGameInstance(), "press: no active ScriptedPuppet, result none");
-      return "none";
-    }
-    game = npc.GetGame();
-    ses = GameInstance.GetStatusEffectSystem(game);
-    id = npc.GetEntityID();
-    settings = ForceStunShockSettings.Get(game);
     if IsDefined(settings) {
-      stunSecs = MaxF(0.5, settings.stunDuration);
-      dmg = Max(0, settings.damage);
       elecSecs = MaxF(0.0, settings.electrifiedDuration);
       look = settings.look;
       exp = settings.experimental;
-      ramBase = settings.ramCost;
     }
-    ForceStunShockSettings.Log(game, "press: " + NameToString(npc.GetClassName()) + " " + TDBID.ToStringDEBUG(npc.GetRecordID()) + " type " + EnumValueToString("gamedataNPCType", Cast<Int64>(EnumInt(npc.GetNPCType()))) + " stun " + FloatToString(stunSecs) + " s, dmg " + IntToString(dmg) + ", elec " + FloatToString(elecSecs) + " s, look " + IntToString(EnumInt(look)) + ", exp " + IntToString(EnumInt(exp)) + ", ram " + IntToString(ramBase));
-
-    // A press that stuns nobody does nothing and costs nothing: stun-immune (not already stunned, no knockout).
-    preStun = IsDefined(TweakDBInterface.GetStatusEffectRecord(t"BaseStatusEffect.ActualStun")) ? t"BaseStatusEffect.ActualStun" : t"BaseStatusEffect.Stun";
-    if !this.WouldKnockOut(npc, Cast<Float>(dmg)) && !ses.HasStatusEffect(id, preStun) && ForceStunShockSystem.IsImmune(npc, preStun) {
-      ForceStunShockSettings.Log(game, "result immune: stun-immune, not stunned, no knockout; no RAM taken");
-      return "immune";
-    }
-    // RAM: not enough = nothing happens.
-    ram = ForceStunShockSystem.RamCost(game, ramBase);
-    if ram > 0 {
-      player = GetPlayer(game);
-      have = GameInstance.GetStatPoolsSystem(game).GetStatPoolValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatPoolType.Memory, false);
-      if have < Cast<Float>(ram) {
-        ForceStunShockSettings.Log(game, "result noram: have " + FloatToString(have) + ", cost " + IntToString(ram));
-        return "noram:" + IntToString(ram) + ":" + IntToString(FloorF(have));
-      }
-      GameInstance.GetStatPoolsSystem(game).RequestChangingStatPoolValue(Cast<StatsObjectID>(player.GetEntityID()), gamedataStatPoolType.Memory, -Cast<Float>(ram), player, false, false);
-    }
+    ForceStunShockSettings.Log(game, "zap: " + TDBID.ToStringDEBUG(npc.GetRecordID()) + " band " + IntToString(ForceStunShockSystem.Band(npc)) + ", dmg " + IntToString(dmg) + " (base " + IntToString(baseDmg) + "), stun " + FloatToString(stunSecs) + " s");
 
     if dmg > 0 {
       knockedOut = this.DrainOrKnockOut(npc, Cast<Float>(dmg));
@@ -412,7 +574,156 @@ public class ForceStunShockSystem extends ScriptableSystem {
         }
       }
     }
+    return result;
+  }
+
+  // Tap. Called from CET. Result: "ko", "stun", "vanilla" (stunned without Buttslinger), "immune" (stun refused,
+  // nothing done, no RAM taken), "noram:<cost>:<have>" (nothing done) or "none".
+  public final func Shock(targetObj: ref<GameObject>) -> String {
+    let npc: ref<ScriptedPuppet> = targetObj as ScriptedPuppet;
+    let game: GameInstance;
+    let settings: ref<ForceStunShockSettings>;
+    let ses: ref<StatusEffectSystem>;
+    let id: EntityID;
+    let base: Int32 = 20;
+    let ramBase: Int32 = 4;
+    let dmg: Int32;
+    let preStun: TweakDBID;
+    let pay: String;
+    let result: String;
+    if !IsDefined(npc) || !ScriptedPuppet.IsActive(npc) {
+      ForceStunShockSettings.Log(GetGameInstance(), "press: no active ScriptedPuppet, result none");
+      return "none";
+    }
+    game = npc.GetGame();
+    ses = GameInstance.GetStatusEffectSystem(game);
+    id = npc.GetEntityID();
+    settings = ForceStunShockSettings.Get(game);
+    if IsDefined(settings) {
+      base = Max(0, settings.damage);
+      ramBase = settings.ramCost;
+    }
+    dmg = ForceStunShockSystem.ScaledDamage(npc, base, settings);
+    ForceStunShockSettings.Log(game, "tap: " + NameToString(npc.GetClassName()) + " " + TDBID.ToStringDEBUG(npc.GetRecordID()) + " type " + EnumValueToString("gamedataNPCType", Cast<Int64>(EnumInt(npc.GetNPCType()))) + ", base dmg " + IntToString(base) + ", ram " + IntToString(ramBase));
+
+    // A press that stuns nobody does nothing and costs nothing: stun-immune (not already stunned, no knockout).
+    preStun = IsDefined(TweakDBInterface.GetStatusEffectRecord(t"BaseStatusEffect.ActualStun")) ? t"BaseStatusEffect.ActualStun" : t"BaseStatusEffect.Stun";
+    if !this.WouldKnockOut(npc, Cast<Float>(dmg)) && !ses.HasStatusEffect(id, preStun) && ForceStunShockSystem.IsImmune(npc, preStun) {
+      ForceStunShockSettings.Log(game, "result immune: stun-immune, not stunned, no knockout; no RAM taken");
+      return "immune";
+    }
+    // RAM: not enough = nothing happens.
+    pay = this.PayRam(game, ramBase);
+    if StrLen(pay) > 0 {
+      return pay;
+    }
+    result = this.Zap(npc, base, settings);
     ForceStunShockSettings.Log(game, "result " + result);
     return result;
   }
+
+  // Area zap: who gets hit besides the aimed target. Enemies only: hostile to V, or (not yet hostile) of the aimed
+  // target's own faction. Never friends, companions, vendors, crowd / civilians or god-mode NPCs.
+  private final func IsAreaTarget(npc: ref<ScriptedPuppet>, primary: ref<ScriptedPuppet>, player: ref<PlayerPuppet>) -> Bool {
+    let game: GameInstance = npc.GetGame();
+    let gods: ref<GodModeSystem> = GameInstance.GetGodModeSystem(game);
+    let id: EntityID = npc.GetEntityID();
+    let att: EAIAttitude;
+    if !ScriptedPuppet.IsActive(npc) || npc.IsPlayerCompanion() || npc.IsVendor() {
+      return false;
+    }
+    if gods.HasGodMode(id, gameGodModeType.Invulnerable) || gods.HasGodMode(id, gameGodModeType.Immortal) {
+      return false;
+    }
+    att = GameObject.GetAttitudeTowards(npc, player);
+    if Equals(att, EAIAttitude.AIA_Friendly) {
+      return false;
+    }
+    if Equals(att, EAIAttitude.AIA_Hostile) {
+      return true;
+    }
+    if npc.IsCrowd() || npc.IsCharacterCivilian() {
+      return false;
+    }
+    return Equals(ForceStunShockSystem.Affiliation(npc), ForceStunShockSystem.Affiliation(primary));
+  }
+
+  // The aimed target first, then every area target within `radius` metres of it (vanilla chain-lightning search:
+  // all NPCs out to target distance + radius from V, then the distance to the target). At most 24.
+  private final func AreaTargets(primary: ref<ScriptedPuppet>, radius: Float, out targets: array<ref<ScriptedPuppet>>) -> Void {
+    let game: GameInstance = primary.GetGame();
+    let player: ref<PlayerPuppet> = GetPlayer(game);
+    let center: Vector4 = primary.GetWorldPosition();
+    let query: TargetSearchQuery;
+    let parts: array<TS_TargetPartInfo>;
+    let comp: ref<TargetingComponent>;
+    let other: ref<ScriptedPuppet>;
+    let count: Int32;
+    let i: Int32 = 0;
+    ArrayPush(targets, primary);
+    if !IsDefined(player) || radius <= 0.0 {
+      return;
+    }
+    query.testedSet = TargetingSet.Complete;
+    query.searchFilter = TSF_NPC();
+    query.maxDistance = Vector4.Distance(player.GetWorldPosition(), center) + radius;
+    query.filterObjectByDistance = true;
+    query.includeSecondaryTargets = false;
+    query.ignoreInstigator = true;
+    GameInstance.GetTargetingSystem(game).GetTargetParts(player, query, parts);
+    count = ArraySize(parts);
+    while i < count && ArraySize(targets) < 24 {
+      comp = TS_TargetPartInfo.GetComponent(parts[i]);
+      if IsDefined(comp) {
+        other = comp.GetEntity() as ScriptedPuppet;
+        if IsDefined(other) && !ArrayContains(targets, other) && Vector4.Distance(center, other.GetWorldPosition()) <= radius && this.IsAreaTarget(other, primary, player) {
+          ArrayPush(targets, other);
+        }
+      }
+      i += 1;
+    }
+  }
+
+  // Hold. Called from CET. Zaps the aimed target and every enemy within the radius of it for one flat RAM cost.
+  // Result: "area:<targets>:<knocked out>", "noram:<cost>:<have>" (nothing done) or "none".
+  public final func ShockArea(targetObj: ref<GameObject>) -> String {
+    let npc: ref<ScriptedPuppet> = targetObj as ScriptedPuppet;
+    let game: GameInstance;
+    let settings: ref<ForceStunShockSettings>;
+    let targets: array<ref<ScriptedPuppet>>;
+    let base: Int32 = 100;
+    let ramBase: Int32 = 15;
+    let radius: Float = 7.0;
+    let pay: String;
+    let count: Int32;
+    let kos: Int32 = 0;
+    let i: Int32 = 0;
+    if !IsDefined(npc) || !ScriptedPuppet.IsActive(npc) {
+      ForceStunShockSettings.Log(GetGameInstance(), "hold: no active ScriptedPuppet, result none");
+      return "none";
+    }
+    game = npc.GetGame();
+    settings = ForceStunShockSettings.Get(game);
+    if IsDefined(settings) {
+      base = Max(0, settings.areaDamage);
+      ramBase = settings.areaRamCost;
+      radius = MaxF(0.0, settings.areaRadius);
+    }
+    pay = this.PayRam(game, ramBase);
+    if StrLen(pay) > 0 {
+      return pay;
+    }
+    this.AreaTargets(npc, radius, targets);
+    count = ArraySize(targets);
+    ForceStunShockSettings.Log(game, "hold: area zap around " + TDBID.ToStringDEBUG(npc.GetRecordID()) + ", radius " + FloatToString(radius) + " m, base dmg " + IntToString(base) + ", ram " + IntToString(ramBase) + ", targets " + IntToString(count));
+    while i < count {
+      if Equals(this.Zap(targets[i], base, settings), "ko") {
+        kos += 1;
+      }
+      i += 1;
+    }
+    ForceStunShockSettings.Log(game, "result area: " + IntToString(count) + " targets, " + IntToString(kos) + " knocked out");
+    return "area:" + IntToString(count) + ":" + IntToString(kos);
+  }
 }
+

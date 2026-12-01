@@ -1,7 +1,7 @@
 # Vehicle Actions
 
 A Cyber Engine Tweaks window with buttons for the car you sit in or aim at: locks, engine, power, lights, doors, windows, trunk, hood, and every Enhanced Vehicle System key action. Single-player only.
-Version 1.8.0 | Built for game version 2.5 (1.0.0 on 2.31) | Status: 1.0.0 confirmed working in game (2026-11-05, 2.31); 1.1.0 to 1.8.0 tested in game
+Version 1.9.0 | Built for game version 2.5 (1.0.0 on 2.31) | Status: 1.0.0 confirmed working in game (2026-11-05, 2.31); 1.1.0 to 1.8.0 tested in game; 1.9.0 (new look) in use in my game, no written test record
 
 ## What and why
 
@@ -21,6 +21,7 @@ On patch 2.5, CET 1.38.1 reads every script field as nil. Since 1.6.0 all field 
 
 ```text
 package/
+  bin/x64/plugins/cyber_engine_tweaks/mods/CyberslopVehicleActions/cyberslop_ui.lua   window look (since 1.9.0)
   bin/x64/plugins/cyber_engine_tweaks/mods/CyberslopVehicleActions/init.lua   the window
   r6/scripts/zz_CyberslopVehicleActions/CSVABridge.reds                       field bridge for CET on 2.5
 ```
@@ -66,6 +67,7 @@ Window checkboxes "Start engine when I get in", "Engine and power off when I get
 
 | Version | Change |
 |---|---|
+| 1.9.0 (2026-11-28) | New look, the same as Cyberslop Shard Log: its colours, cut-corner buttons with uppercase labels, red section titles and rules, the vehicle name as a cyan title; Dismiss is a red button. Behaviour unchanged. New file `cyberslop_ui.lua` next to `init.lua`; the redscript bridge is unchanged. |
 | 1.8.0 | "Dismiss vehicle": for your own vehicle while you are not in it, two clicks within 3 s send it driving off into traffic without a driver, and it goes back to the garage after 6 s. Bridge 1.1.0 adds the call; without the bridge the car is only despawned. |
 | 1.7.1 | Checkbox "Hands off automatically after 5 s standing" and a hotkey for it (needs Autodrive Manual Window, not published). |
 | 1.7.0 | Button and hotkey "Hands off the wheel" while you drive; hidden unless Autodrive Manual Window 1.3.0 (not published) is installed. |

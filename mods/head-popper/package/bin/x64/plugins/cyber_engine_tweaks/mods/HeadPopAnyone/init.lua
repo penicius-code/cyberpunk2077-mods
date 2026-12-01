@@ -1,4 +1,4 @@
--- HeadPopAnyone 1.4.1 (1.4.1: Mod Settings > Head Popper > Debug log replaces DEBUG; 1.4: hold the key HOLD_SECONDS to pop; flat RAM cost from Mod Settings)
+-- HeadPopAnyone 1.5 (1.5: partial head gore by default, full pop in Mod Settings, see HeadPopAnyone.reds; 1.4.1: Mod Settings > Head Popper > Debug log replaces DEBUG; 1.4: hold the key HOLD_SECONDS to pop; flat RAM cost from Mod Settings)
 -- Trigger the Head Popper dismemberment effect on any NPC you're looking at.
 -- Works on alive, unconscious, defeated, and dead enemies.
 -- Install: Drop HeadPopAnyone folder into bin/x64/plugins/cyber_engine_tweaks/mods/
@@ -188,5 +188,5 @@ registerForEvent("onUpdate", function(dt)
 end)
 
 registerForEvent("onInit", function()
-    log("Loaded 1.4.1. Hold 'Pop Head' " .. HOLD_SECONDS .. " s (CET Bindings). Max range: " .. MAX_RANGE .. "m")
+    log("Loaded 1.5. Hold 'Pop Head' " .. HOLD_SECONDS .. " s (CET Bindings). Max range: " .. MAX_RANGE .. "m")
 end)

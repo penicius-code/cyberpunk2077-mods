@@ -1,7 +1,7 @@
 # Merc Stims
 
 A merc's pharmacy for Dark Future: 29 lore-friendly consumables (CP2020 / RED names where canon has them, corp products otherwise) built on real pharmacology, sold at medics, black-market medics and a Virtual Atelier store. Single-player only.
-Version 1.2.1 | Built for game version 2.5 | Status: compiles on 2.5; tested in game
+Version 1.2.2 | Built for game version 2.5 | Status: compiles on 2.5; tested in game; 1.2.2 (syringe animation) installed in my game, not run in game yet
 
 ## What and why
 
@@ -53,6 +53,7 @@ Requirements are not bundled.
 
 | Version | Change |
 |---|---|
+| 1.2.2 (2026-11-28) | The 12 syringe items played Dark Future's first-aid case animation; they now use the emergency inhaler motion, the closest Dark Future has to a syringe. Every other item already matched its form. YAML only. |
 | 1.2.1 (2026-11-26) | Top-tier items are out of the medic and black-market stock and the Atelier store (Pharm Courier sells them); a vendor's saved stock drops them on the next visit. Neuroblocker prices rebalanced. |
 | 1.2.0 (2026-11-26) | Humanity items for Wannabe Edgerunner: Anchor, Tether, Lumen, Circuit Breaker, Kill Switch. |
 | 1.1.1 (2026-11-26) | Crit and headshot bonuses replaced by mitigation, recoil, aim and reload bonuses; Dark Future's own Overdrive stacks give aim speed instead of crit. |

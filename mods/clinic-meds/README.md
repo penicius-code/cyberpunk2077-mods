@@ -1,7 +1,7 @@
 # Clinic Meds
 
 Seven lore-friendly clinic cures for the Injuries and Dark Future mods: a concussion, bleeding, broken bones, all injuries at once, withdrawal, addiction and poison, each with an after-effect. Single-player only.
-Version 1.0.1 | Built for game version 2.5 | Status: compiles on 2.5; tested in game
+Version 1.0.2 | Built for game version 2.5 | Status: compiles on 2.5; tested in game; 1.0.2 (use animations) installed in my game, not run in game yet
 
 ## What and why
 
@@ -50,6 +50,7 @@ Requirements are not bundled.
 
 | Version | Change |
 |---|---|
+| 1.0.2 (2026-11-28) | Use animations: the seven cures had no Dark Future animation tag, so they were used with no motion. The five syringe items use the emergency inhaler motion (Dark Future has no syringe motion), Quell a pill motion, Clean Slate the first-aid case. YAML only. |
 | 1.0.1 (2026-11-26) | ReGen-9 and Clean Slate leave the medic and store stock; Pharm Courier sells all seven cures. |
 | 1.0.0 (2026-11-25) | First version: seven cures, medic stock, Virtual Atelier store. |
 

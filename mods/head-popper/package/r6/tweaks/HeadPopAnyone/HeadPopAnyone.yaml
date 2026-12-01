@@ -1,6 +1,8 @@
 # HeadPopAnyone.yaml
 # Defines a proper StatusEffect that triggers head dismemberment.
 # Install: Drop into r6/tweaks/HeadPopAnyone/
+# 1.5: HeadPopAnyone_PopPartial = same pop with woundType HOLE (vanilla skull-open head wound, head stays on),
+#      the default; HeadPopAnyone_Pop (COARSE, head comes off) when Mod Settings > Head Popper > Full head explosion is on.
 
 HeadPopAnyone.HeadPop_Effector:
   $type: gamedataForceDismembermentEffector_Record
@@ -61,6 +63,54 @@ BaseStatusEffect.HeadPopAnyone_Pop:
   immunityStats: []
   packages:
     - HeadPopAnyone.HeadPop_Package
+  SFX: []
+  VFX: []
+  canReapply: True
+
+# 1.5: partial head gore (HEAD + HOLE)
+HeadPopAnyone.HeadPopPartial_Effector:
+  $type: gamedataForceDismembermentEffector_Record
+  prereqRecord: Prereqs.AlwaysTruePrereq
+  bodyPart: HEAD
+  woundType: HOLE
+  dismembermentChance: 9999
+  isCritical: True
+  shouldKillNPC: True
+  skipDeathAnim: False
+  effectorClassName: ForceDismembermentEffector
+  removeAfterActionCall: True
+  removeAfterPrereqCheck: False
+  statModifierGroups: []
+
+HeadPopAnyone.HeadPopPartial_Package:
+  $type: gamedataGameplayLogicPackage_Record
+  stackable: False
+  animationWrapperOverrides: []
+  effectors:
+    - HeadPopAnyone.HeadPopPartial_Effector
+  items: []
+  statPools: []
+  stats: []
+
+BaseStatusEffect.HeadPopAnyone_PopPartial:
+  $type: gamedataStatusEffect_Record
+  duration: HeadPopAnyone.HeadPop_Duration
+  dynamicDuration: False
+  isAffectedByTimeDilationNPC: False
+  isAffectedByTimeDilationPlayer: False
+  maxStacks: RTDB.StatusEffect_inline0
+  reapplyPackagesOnMaxStacks: False
+  removeAllStacksWhenDurationEnds: True
+  removeOnStoryTier: False
+  replicated: False
+  savable: False
+  statusEffectType: BaseStatusEffectTypes.Misc
+  stopActiveSfxOnDeactivate: False
+  debugTags: []
+  gameplayTags: []
+  immunityStats: []
+  packages:
+    - HeadPopAnyone.HeadPopPartial_Package
   SFX: []
   VFX: []
   canReapply: True

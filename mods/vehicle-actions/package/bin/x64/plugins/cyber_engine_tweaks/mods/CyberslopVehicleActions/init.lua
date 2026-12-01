@@ -1,4 +1,7 @@
--- Cyberslop Vehicle Actions 1.8.0 (2026-11-26; 1.7.1 same day); built on 1.1.0 (1.2.0 was reverted)
+-- Cyberslop Vehicle Actions 1.9.0 (2026-11-28; 1.8.0 / 1.7.1 2026-11-26); built on 1.1.0 (1.2.0 was reverted)
+-- 1.9.0: looks like Cyberslop Shard Log (cyberslop_ui.lua next to this file): Shard Log palette, cut-corner buttons
+--        with uppercase labels, red section rules and titles, the vehicle name as a cyan title; Dismiss is a red
+--        button. Behaviour unchanged.
 -- 1.8.0: "Dismiss vehicle" button at the bottom (V's own vehicles only, not while V sits in it; second click within
 --        3 s confirms): the car pulls away driverless into traffic and goes back to the garage after 6 s, via
 --        bridge 1.1.0 VehicleObject.CSVA_Dismiss. Without the bridge it despawns at once (DespawnPlayerVehicle).
@@ -57,6 +60,7 @@
 local SETTINGS_FILE = "settings.json"
 local KEEP_RANGE = 30.0          -- metres a looked-away target is kept
 local FULL_W, HALF_W, THIRD_W, BTN_H = 352, 172, 112, 26
+local UI = require("cyberslop_ui")   -- 1.9.0: Shard Log look (same folder)
 local DOME_POLL = 0.5            -- seconds between "keep glass clear" checks
 local DOME_SETTLE = 1.5          -- seconds after mount / engine start before the forced re-apply
 local DOME_COOLDOWN = 3.0        -- seconds between two forced re-applies
@@ -628,14 +632,13 @@ local function drawHack(player, veh, ps)
     local issues = hackIssues(player, veh, ps)
     -- Cyberslop Hacked Car Fix flag: set by Take Control, cleared once vanilla autodrive has run 8 s in the car
     local taken = try(function() return veh:GetVehicleComponent():GetPS():CSHCF_TakenOver() end) == true
-    ImGui.Separator()
+    UI.section("Hack state", #issues > 0 and UI.K.yellow or nil)
     if #issues == 0 then
-        ImGui.Text("Hack state: OK" .. (taken and " (hacked earlier; autodrive watched)" or ""))
+        ImGui.Text("OK" .. (taken and " (hacked earlier; autodrive watched)" or ""))
     else
-        ImGui.TextColored(1.0, 0.75, 0.3, 1.0, "Hack state:")
         for _, s in ipairs(issues) do ImGui.TextColored(1.0, 0.75, 0.3, 1.0, "  - " .. s) end
     end
-    if ImGui.Button("Fix hacked car (trunk, autodrive)##hackfix", FULL_W, BTN_H) then
+    if UI.button("Fix hacked car (trunk, autodrive)##hackfix", FULL_W, BTN_H) then
         fixHackedCar(player, veh)
     end
     if #hcfLog.recent > 0 then
@@ -786,7 +789,7 @@ local function label(kind, s)
 end
 
 local function drawEngine(veh, vc, inside)
-    ImGui.Separator()
+    UI.section("Engine")
     local engineOn = try(function() return veh:IsEngineTurnedOn() end) == true
     local power = evsField(vc, "m_hgyi56_EVS_powerState")
     local evsEngine = evsField(vc, "m_hgyi56_EVS_engineState")
@@ -794,17 +797,17 @@ local function drawEngine(veh, vc, inside)
     if power ~= nil then line = line .. "   Power: " .. onOff(power) end
     if evsEngine ~= nil and evsEngine ~= engineOn then line = line .. "   (EVS flag: " .. onOff(evsEngine) .. ")" end
     ImGui.Text(line)
-    if ImGui.Button((engineOn and "Engine off" or "Engine on") .. "##engine", power ~= nil and HALF_W or FULL_W, BTN_H) then
+    if UI.button((engineOn and "Engine off" or "Engine on") .. "##engine", power ~= nil and HALF_W or FULL_W, BTN_H) then
         setEngine(veh, not engineOn, inside)
     end
     if power ~= nil then
         ImGui.SameLine()
-        if ImGui.Button((power and "Power off" or "Power on") .. "##power", HALF_W, BTN_H) then
+        if UI.button((power and "Power off" or "Power on") .. "##power", HALF_W, BTN_H) then
             setPower(veh, not power)
         end
         local shut = evsField(vc, "m_hgyi56_EVS_temporaryHeadlightsShutOff")
         if not engineOn and shut ~= nil then
-            if ImGui.Button((shut and "Headlights back on" or "Headlights off while parked") .. "##shutoff", FULL_W, BTN_H) then
+            if UI.button((shut and "Headlights back on" or "Headlights off while parked") .. "##shutoff", FULL_W, BTN_H) then
                 setParkedShutoff(vc, not shut)
             end
         end
@@ -894,9 +897,11 @@ local function drawLights(veh, vc)
     end
     local anyOn = headOn or (not bike and inner) or (evs and not bike and roof) or aux == true
 
-    ImGui.Separator()
-    ImGui.Text("Lights" .. (evs and "" or " (vanilla, EVS not reachable yet)")
-        .. (shut and "   headlights off while parked" or ""))
+    UI.section("Lights")
+    if not evs or shut then
+        ImGui.TextDisabled((evs and "" or "vanilla, EVS not reachable yet") .. ((not evs and shut) and "; " or "")
+            .. (shut and "headlights off while parked" or ""))
+    end
 
     local v, changed = ImGui.Checkbox("Lights (all)##lall", anyOn)
     if changed then
@@ -967,13 +972,13 @@ end
 local function drawDome(veh, vc, inside)
     if isBike(veh) or not hasDome(veh, vc) then return end
     local on = domeOn(vc)
-    ImGui.Separator()
-    ImGui.Text("Crystal dome: " .. (on and "on (clear glass)" or "off (screens)"))
-    if ImGui.Button((on and "Dome off" or "Dome on") .. "##dome", HALF_W, BTN_H) then
+    UI.section("Crystal dome")
+    ImGui.Text(on and "On (clear glass)" or "Off (screens)")
+    if UI.button((on and "Dome off" or "Dome on") .. "##dome", HALF_W, BTN_H) then
         setDome(veh, vc, not on, inside)
     end
     ImGui.SameLine()
-    if ImGui.Button("Clear glass now##domeforce", HALF_W, BTN_H) then
+    if UI.button("Clear glass now##domeforce", HALF_W, BTN_H) then
         say(forceDome(veh, vc) and "Crystal dome re-applied" or "Crystal dome failed")
     end
     local v, changed = ImGui.Checkbox("Keep glass clear (engine start, in car)", state.keepDomeClear)
@@ -992,16 +997,15 @@ local function drawDoorsWindows(veh, vc, ps)
     end
     if #seats == 0 then seats = { SEATS[1], SEATS[2] } end
 
-    ImGui.Separator()
-    ImGui.Text("Doors / windows")
+    UI.section("Doors / windows")
     for _, seat in ipairs(seats) do
         local d = doorState(ps, seat.enum)
-        if ImGui.Button(label(seat.name .. " door", d) .. "##d" .. seat.enum, HALF_W, BTN_H) and d ~= "Detached" then
+        if UI.button(label(seat.name .. " door", d) .. "##d" .. seat.enum, HALF_W, BTN_H) and d ~= "Detached" then
             queueDoor(ps, seat.cname, d ~= "Open")
         end
         ImGui.SameLine()
         local w = windowState(ps, seat.enum)
-        if ImGui.Button(label("window", w) .. "##w" .. seat.enum, HALF_W, BTN_H) then
+        if UI.button(label("window", w) .. "##w" .. seat.enum, HALF_W, BTN_H) then
             queueWindow(ps, seat.cname, w ~= "Open")
         end
     end
@@ -1010,38 +1014,38 @@ local function drawDoorsWindows(veh, vc, ps)
     local spoiler = nil
     if compField(vc, "m_hasSpoiler") == true then spoiler = evsField(vc, "m_hgyi56_EVS_spoilerState") end
     local w = spoiler ~= nil and THIRD_W or HALF_W
-    if ImGui.Button(label("Trunk", t) .. "##trunk", w, BTN_H) and t ~= "Detached" then
+    if UI.button(label("Trunk", t) .. "##trunk", w, BTN_H) and t ~= "Detached" then
         queueDoor(ps, "trunk", t ~= "Open")
     end
     ImGui.SameLine()
-    if ImGui.Button(label("Hood", h) .. "##hood", w, BTN_H) and h ~= "Detached" then
+    if UI.button(label("Hood", h) .. "##hood", w, BTN_H) and h ~= "Detached" then
         queueDoor(ps, "hood", h ~= "Open")
     end
     if spoiler ~= nil then
         ImGui.SameLine()
-        if ImGui.Button("Spoiler: " .. (spoiler and "up" or "down") .. "##spoiler", w, BTN_H) then
+        if UI.button("Spoiler: " .. (spoiler and "up" or "down") .. "##spoiler", w, BTN_H) then
             if pcall(function() vc:hgyi56_EVS_ToggleSpoiler(not spoiler) end) then
                 say(spoiler and "Spoiler down" or "Spoiler up") else say("Spoiler failed") end
         end
     end
 
-    if ImGui.Button("Open all doors", HALF_W, BTN_H) then
+    if UI.button("Open all doors", HALF_W, BTN_H) then
         for _, seat in ipairs(seats) do queueDoor(ps, seat.cname, true) end
         say("Doors open")
     end
     ImGui.SameLine()
-    if ImGui.Button("Close all doors", HALF_W, BTN_H) then
+    if UI.button("Close all doors", HALF_W, BTN_H) then
         for _, seat in ipairs(seats) do queueDoor(ps, seat.cname, false) end
         queueDoor(ps, "trunk", false)
         queueDoor(ps, "hood", false)
         say("Doors, trunk, hood closed")
     end
-    if ImGui.Button("Open all windows", HALF_W, BTN_H) then
+    if UI.button("Open all windows", HALF_W, BTN_H) then
         for _, seat in ipairs(seats) do queueWindow(ps, seat.cname, true) end
         say("Windows open")
     end
     ImGui.SameLine()
-    if ImGui.Button("Close all windows", HALF_W, BTN_H) then
+    if UI.button("Close all windows", HALF_W, BTN_H) then
         for _, seat in ipairs(seats) do queueWindow(ps, seat.cname, false) end
         say("Windows closed")
     end
@@ -1052,12 +1056,12 @@ local function drawExtras(veh, vc, ps)
     if police then
         local siren = evsField(vc, "m_hgyi56_EVS_threeStatesSiren") or 0
         local names = { [0] = "off", [1] = "lights", [2] = "lights + siren" }
-        ImGui.Separator()
+        UI.rule()
         ImGui.Text("Police: " .. (names[siren] or tostring(siren)))
         local btns = { { "Lights##pol1", 1, "Police lights" }, { "Siren##pol2", 2, "Siren" }, { "Signal##pol3", 3, "Police signal" } }
         for i, b in ipairs(btns) do
             if i > 1 then ImGui.SameLine() end
-            if ImGui.Button(b[1], THIRD_W, BTN_H) then
+            if UI.button(b[1], THIRD_W, BTN_H) then
                 local ok = evsTap(vc, "m_hgyi56_EVS_cyclePoliceSirenStep",
                     "hgyi56_EVS_OnMultiTapPoliceLightsEvent", "MultiTapPoliceLightsEvent", b[2])
                 say(ok and b[3] or (b[3] .. " failed"))
@@ -1067,8 +1071,8 @@ local function drawExtras(veh, vc, ps)
     end
     if try(function() return vc:GetIsVehicleVisualCustomizationEnabled() end) == true then
         local coat = try(function() return ps:GetIsVehicleVisualCustomizationActive() end) == true
-        ImGui.Separator()
-        if ImGui.Button("Crystal coat: " .. onOff(coat) .. "##coat", FULL_W, BTN_H) then
+        UI.rule()
+        if UI.button("Crystal coat: " .. onOff(coat) .. "##coat", FULL_W, BTN_H) then
             local ok = evsTap(vc, "m_hgyi56_EVS_cycleCrystalCoatStep",
                 "hgyi56_EVS_OnMultiTapCrystalCoatEvent", "MultiTapCrystalCoatEvent", 2)
             say(ok and ("Crystal coat " .. onOff(not coat)) or "Crystal coat failed")
@@ -1101,7 +1105,7 @@ local function dismissVehicle(veh)
 end
 
 local function drawDismiss(veh, inside)
-    ImGui.Separator()
+    UI.rule()
     if try(function() return veh:IsPlayerVehicle() end) ~= true then
         ImGui.TextDisabled("Dismiss: only your own vehicles")
         return
@@ -1112,7 +1116,7 @@ local function drawDismiss(veh, inside)
     end
     local hash = try(function() return veh:GetEntityID().hash end)
     local armed = hash ~= nil and state.dismiss.hash == hash and state.clock - state.dismiss.at < DISMISS_CONFIRM
-    if ImGui.Button((armed and "Click again to dismiss" or "Dismiss vehicle") .. "##dismiss", FULL_W, BTN_H) then
+    if UI.button((armed and "Click again to dismiss" or "Dismiss vehicle") .. "##dismiss", FULL_W, BTN_H, { danger = true }) then
         if armed then
             state.dismiss.hash = nil
             dismissVehicle(veh)
@@ -1145,9 +1149,9 @@ local function drawHands(player, veh, inside)
     if try(function() return veh:IsPlayerDriver() end) ~= true then return end
     local st = handsState(player)
     if st == nil then return end
-    ImGui.Separator()
+    UI.rule()
     local text = (st == 2) and "Hands off the wheel: autodrive" or ("Hands off the wheel: " .. onOff(st == 1))
-    if ImGui.Button(text .. "##handsoff", FULL_W, BTN_H) then
+    if UI.button(text .. "##handsoff", FULL_W, BTN_H) then
         toggleHands(player)
     end
     local v, changed = ImGui.Checkbox("Hands off automatically after 5 s standing##autohands", state.autoHands)
@@ -1270,23 +1274,24 @@ local function drawWindow()
     local vc = veh:GetVehicleComponent()
     local inside = state.source == "in car" or state.source == "in car, pinned"
 
-    ImGui.Text(vehicleName(veh))
-    ImGui.SameLine()
-    ImGui.TextColored(0.55, 0.85, 0.95, 1.0, "(" .. state.source .. ")")
+    ImGui.SetWindowFontScale(1.15)
+    ImGui.TextColored(0.38, 0.89, 0.94, 1.0, vehicleName(veh))
+    ImGui.SetWindowFontScale(1)
+    ImGui.TextDisabled(UI.upper(state.source))
     local pinned, changed = ImGui.Checkbox("Pin this vehicle", state.pinned)
     if changed then state.pinned = pinned end
 
     -- locks
-    ImGui.Separator()
+    UI.section("Locks")
     local lock = lockState(ps)
     local lockText = (lock == "Available") and "unlocked" or (lock == "QuestLocked" and "quest locked"
         or (lock == "Disabled" and "locked out (see Hack state)" or string.lower(lock or "?")))
-    ImGui.Text("Locks: " .. lockText)
-    if ImGui.Button("Lock##lock", HALF_W, BTN_H) then
+    ImGui.Text((lockText:gsub("^%l", string.upper)))
+    if UI.button("Lock##lock", HALF_W, BTN_H) then
         if pcall(function() ps:LockAllVehDoors() end) then say("Locked") else say("Lock failed") end
     end
     ImGui.SameLine()
-    if ImGui.Button("Unlock##unlock", HALF_W, BTN_H) then
+    if UI.button("Unlock##unlock", HALF_W, BTN_H) then
         if pcall(function() ps:UnlockAllVehDoors() end) then say("Unlocked") else say("Unlock failed") end
     end
 
@@ -1301,15 +1306,15 @@ local function drawWindow()
     drawExtras(veh, vc, ps)
     drawDismiss(veh, inside)
 
-    ImGui.Separator()
-    if ImGui.Button("EVS check (writes evscheck.log)##evscheck", FULL_W, BTN_H) then
+    UI.rule()
+    if UI.button("EVS check (writes evscheck.log)##evscheck", FULL_W, BTN_H) then
         local ok, res = pcall(evsCheck, player, veh)
         say((ok and res) and "EVS check written to evscheck.log" or ("EVS check failed: " .. tostring(res)))
     end
 
     if state.message ~= "" and state.clock - state.messageTime < 4.0 then
-        ImGui.Separator()
-        ImGui.TextColored(0.6, 0.9, 0.6, 1.0, state.message)
+        UI.rule()
+        ImGui.TextColored(0.98, 0.83, 0.12, 1.0, state.message)
     end
 end
 
@@ -1386,6 +1391,7 @@ end)
 
 registerForEvent("onDraw", function()
     if not state.overlay or not state.show then return end
+    local nCol, nVar = UI.push()
     ImGui.SetNextWindowSize(380, 0, ImGuiCond.FirstUseEver)
     if ImGui.Begin("Vehicle Actions", ImGuiWindowFlags.AlwaysAutoResize) then
         local ok, err = pcall(drawWindow)
@@ -1394,6 +1400,7 @@ registerForEvent("onDraw", function()
         end
     end
     ImGui.End()
+    UI.pop(nCol, nVar)
 end)
 
 return {}
